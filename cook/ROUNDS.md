@@ -388,6 +388,6 @@ Changes:
 Stills: `cook/stills/r14/` (the ending is shown with labelled preview data, reachable only outside production with `?pulseDemo=1`)
 Scores: not run. The owner is reviewing direction first.
 Measured: `tsc --noEmit` clean; axe-core reports no violations; functional script passes with no text under 12px and no target under 44px (the scaled demos that broke that floor are gone); four extra sizes render without horizontal overflow or console errors, and a phone on its side gets the static layout without errors; no-WebGL page renders complete; area-code table: 417 codes, all eleven required lookups pass, every US point inside its state (data agent's verification, re-run not repeated by me).
-Not checked: builds since the redesign; real-device frame rate; a real screen reader; the globe against a real, populated list.
+Not checked: the static export build since the redesign (the server build passes); real-device frame rate; a real screen reader; the globe against a real, populated list.
 Open: the page's globe is empty until there are signups and a host that can save them; three area-code overlays are hand-entered and five codes are newer than the source snapshot (see the data agent's notes in `src/lib/globe/README.md`).
 
