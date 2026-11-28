@@ -6,7 +6,7 @@ Bar: design 9 | usability 9 | creativity 9 | content 9 (each out of 10, fresh re
 Calibration offset: none yet (no user estimate received)
 Usage: not readable
 Gate: stills approved no | final render not applicable (the deliverable is the site)
-Best so far: round 12, `cook/stills/r12/`
+Best so far: round 13, `cook/stills/r14/` (not yet scored)
 
 Correction, 05:20: the times first written for rounds 1 and 2 were estimates, not clock readings, and ran about 90 minutes ahead. They are replaced below with times taken from the commit log.
 
@@ -42,6 +42,16 @@ Made without asking, one line each.
 - 05:10 "Example studio / Portland, OR" replaces "Independent studio / Your city" on the Drops Home stage; other demo data keeps the prototype's own placeholder style (Studio 01, CONCEPT_01) and each demo is labelled as running on example data.
 
 ## User feedback inbox
+
+2026-11-28, about 19:50 UTC (owner): "I need us to actually get to 9 on all of the ratings... we need to creatively get those results." Then: streetwear only; an ASCII globe of where people waitlisted from, by area code, fully anonymised, drawn from the real database, with a live count; Premium means early access to drops and more points, with other perks undecided and not to be promised; research award-level fashion, e-commerce, creative and ASCII work; everything open for redesign except a strong ASCII hero visibly made of T's.
+
+2026-11-28, about 20:40 UTC (owner), on the first rebuilt hero: "that minus image... looks genuinely terrible... I need to have subtle animations and be less static as well as looks better more symmetrical and polished but not sacrificing the usage of T's and it definitely needs to be more creative." Also: use the impeccable skill; drop the drawn clothing ("having a more minimalistic conceptual site... is just a better option... than putting together some half baked shit on the waitlist").
+
+2026-11-28, about 21:05 UTC (owner): chose MINUS treatment B (monogram). On app screens: leaning to clock only, then questioned even that, because the prototype UI is not at the standard a first public release needs; asked for my opinion. Mine: take every app screen off until the app UI is final. Done; the demo code stays in the repo.
+
+2026-11-28, about 21:10 UTC (owner): asked whether pre-rendering the ASCII graphics as video would be better than rendering live. Answered: no for the main scene (bytes, compression of small glyphs, scroll, transparency, per-device crops), yes for the no-WebGL fallback and for social and launch assets. Could not open the linked video from this environment.
+
+
 
 Exact words. Close an item only when a still proves it.
 - 03:58 "some of the those prototype screens look a little wrong" | round 0 | open: archived screenshots dropped as references; demos built from the Swift source and still to be checked against fresh captures when the user sends them.
@@ -357,4 +367,27 @@ Measured: `tsc --noEmit` clean; axe-core reports no violations; functional scrip
 Not checked: frame rate on a real phone or laptop GPU; a pass with a real screen reader; the demos against fresh prototype captures; the phone hold on a real iPhone with its moving address bar.
 
 Why the loop pauses: the bar is 9 on four criteria and the page stands at about 6.5 / 6.5 / 7.1 / 6.1 by the walkthrough critics and about 7 / 7 / 7.2 / 7 by the pairs critics, having won every blind pair against the old page in each of the last seven scored rounds (5 to 11). Three things now hold the score: no real garment, brand or drop to show; decisions that are the user's (listed under Decisions as flagged); and critics who have begun reversing each other. Further rounds without the user's eye would trade one critic's taste for the next.
+
+## Round 13
+
+Time: about 19:55 to 21:25 UTC, with a container restart in the middle | not counted toward elapsed (owner present)
+Focus: the owner's redirection above. A redesign, not a polish round.
+
+Research (two agents, files in `cook/refs/`, not committed):
+- Real Awwwards jury scores, as relayed by web search and not read off the pages by me: Sites of the Day comparable to this page score about 7.2 to 7.5 overall (a streetwear store 7.19, an app launch page with a waitlist 7.35, an all-text-glyph agency site 7.24). The 2025 Site of the Year scored 8.18. No published average found is a 9 on any criterion. The bar of 9 in BRIEF.md is above the real scale's top; the honest target is Site of the Day level, about 7.3 to 7.7.
+- awwwards.com was allowed in the environment but did not answer (TLS reset, 502 from the proxy), so no calibration screenshots were saved and the critics have not been calibrated against real winners.
+
+Changes:
+- Every glyph field is built on the T: the scene's ramp is five T's and a dash.
+- Hero: MINUS at poster scale as solid purple letters carrying a repeat of T and minus, like a monogram canvas, with a slow sheen and one minus that lights each second. Chosen by the owner from three rendered options. "Fashion." and "the Noise." hang off its ends; the explanation sits left and the form right on wide screens.
+- All app screens and all drawn clothing are off the page. In their place, three statements read through a ring in the middle of the screen: every drop gets a countdown; at zero, it opens; your piece is held while you pay. The ring burns hardest on the second.
+- Ending: the ring moves aside and holds a globe drawn in T's, resting over North America, with a mark for each area people joined from, a count, and the signup beside it. A new endpoint gives the page only a count and a shuffled handful of area-code regions: no number, no part of one, no time, no order. With fewer than ten people it quotes no number. The visitor's own area lights when they join.
+- Perk line names two Premium benefits the owner called settled: early access to drops and extra points. Privacy page describes the public map.
+- The form comes before the brand link in the page's order.
+
+Stills: `cook/stills/r14/` (the ending is shown with labelled preview data, reachable only outside production with `?pulseDemo=1`)
+Scores: not run. The owner is reviewing direction first.
+Measured: `tsc --noEmit` clean; axe-core reports no violations; functional script passes with no text under 12px and no target under 44px (the scaled demos that broke that floor are gone); four extra sizes render without horizontal overflow or console errors, and a phone on its side gets the static layout without errors; no-WebGL page renders complete; area-code table: 417 codes, all eleven required lookups pass, every US point inside its state (data agent's verification, re-run not repeated by me).
+Not checked: builds since the redesign; real-device frame rate; a real screen reader; the globe against a real, populated list.
+Open: the page's globe is empty until there are signups and a host that can save them; three area-code overlays are hand-entered and five codes are newer than the source snapshot (see the data agent's notes in `src/lib/globe/README.md`).
 

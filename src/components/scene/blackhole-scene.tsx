@@ -31,7 +31,7 @@ export interface SceneInputs {
   /** 0..1 urgency reported by the demo on screen. */
   energy?: number;
   /** Wide screens: the ring that frames the pinned demo, in CSS px. */
-  stage?: { cx: number; cy: number; r: number; guardX: number } | null;
+  stage?: { cx: number; cy: number; r: number; guardX: number; endCx?: number } | null;
 }
 
 export interface SceneControl {

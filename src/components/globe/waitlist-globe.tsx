@@ -157,7 +157,7 @@ export function WaitlistGlobe({ places, active, onPing, className = "" }: Waitli
       canvas.height = Math.round(size * dpr);
       canvas.style.width = `${size}px`;
       canvas.style.height = `${size}px`;
-      cell = Math.max(6.5, Math.min(14, size / 46));
+      cell = Math.max(6.2, Math.min(13, size / 58));
       cols = Math.floor(size / cell);
       lastFrame = -1;
     };

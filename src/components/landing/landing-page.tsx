@@ -16,7 +16,7 @@ import {
   smooth,
   stageLayout,
 } from "@/lib/scene/director";
-import { GlyphMask } from "@/components/glyph/glyph-mask";
+import { TWord } from "@/components/glyph/t-word";
 import { TMinusWordmark } from "@/components/landing/t-minus-wordmark";
 import {
   DialClock,
@@ -25,7 +25,7 @@ import {
   useLaunchClock,
 } from "@/components/landing/countdown";
 import { WaitlistForm } from "@/components/landing/waitlist-form";
-import { Features } from "@/components/landing/features";
+import { Concept } from "@/components/landing/concept";
 import type { WaitlistRole } from "@/lib/waitlist";
 import { APP_STORE_URL } from "@/lib/launch";
 import { sceneEnergy, sceneStage } from "@/lib/scene/energy";
@@ -47,13 +47,6 @@ function AppStoreButton() {
     </a>
   );
 }
-
-/**
- * MINUS is the hero: a word as wide as the page, built from the letter T.
- * Lower-case t's are its quiet cells, capitals its loud ones.
- */
-const MINUS_TINTS = ["#FFFFFF", "#E4DEFA", "#BDB5F2"];
-const MINUS_GLYPHS = ["t", "t", "T", "t", "T", "T"] as const;
 
 /** Below this many people the page does not quote a number. */
 const PULSE_MIN_COUNT = 10;
@@ -100,15 +93,6 @@ export function LandingPage() {
   const live = clock.ready && clock.plus;
   const offerApp = live && APP_STORE_URL !== "";
   const [sceneOff, setSceneOff] = useState(false);
-  // Enough rows of T's for the letters to hold their shape at each size.
-  const [minusRows, setMinusRows] = useState(13);
-  useEffect(() => {
-    const update = () => setMinusRows(window.innerWidth >= 900 ? 12 : window.innerWidth >= 640 ? 10 : 13);
-    update();
-    window.addEventListener("resize", update, { passive: true });
-    return () => window.removeEventListener("resize", update);
-  }, []);
-
   // The pinned hero needs height. On a very short screen (a phone on its side)
   // the page lays out statically instead, as it does without WebGL.
   useEffect(() => {
@@ -543,62 +527,46 @@ export function LandingPage() {
               } flex flex-col items-center px-5 pt-[calc(56px+1.6dvh)] will-change-transform sm:pt-[calc(68px+2dvh)]`}
             >
               {/* The statement at poster scale: the two serif lines hang off the ends of the word. */}
-              <h1 className="flex w-[min(92vw,1180px,158dvh)] flex-col lg:px-[4.6%]">
+              <h1 className="flex w-[min(92vw,1180px,158dvh)] flex-col">
                 <span className="statement self-start text-[clamp(1.9rem,min(3.5vw,6dvh),3.3rem)] leading-[1] text-ink">
                   Fashion.
                 </span>
-                <GlyphMask
+                <TWord
                   text="MINUS"
+                  variant="monogram"
                   label="minus"
-                  rows={minusRows}
-                  maskWeight={800}
-                  glyphs={MINUS_GLYPHS}
-                  condense
-                  tints={MINUS_TINTS}
-                  signal="#FFFFFF"
-                  silhouette="#FFFFFF"
-                  silhouetteOpacity={0.14}
-                  threshold={0.62}
-                  revealSource={minusReveal}
-                  className="my-1 h-[calc(92vw/2.75)] w-full sm:my-1.5 sm:h-[calc(min(92vw,1180px,158dvh)/4.86)] lg:-mx-[5%] lg:w-[110%]"
+                  className="my-1 h-[calc(92vw/4.3)] w-full sm:my-1.5 sm:h-[calc(min(92vw,1180px,158dvh)/4.7)]"
                 />
                 <span className="statement self-end text-[clamp(1.9rem,min(3.5vw,6dvh),3.3rem)] leading-[1] text-ink">
                   the Noise.
                 </span>
               </h1>
-              {/* Under the word: what it is on the left, the form on the right. One column on small screens. */}
-              <div className="mt-3 grid w-[min(92vw,1180px,158dvh)] grid-cols-1 items-start gap-x-16 gap-y-4 lg:mt-1 lg:grid-cols-[minmax(0,1fr)_460px] lg:px-[4.6%]">
-                <div className="flex flex-col items-center lg:items-start">
-                  <p className="max-w-[36ch] text-center text-[16px] leading-[1.45] text-soft sm:text-[18px] lg:max-w-[30ch] lg:text-left lg:text-[21px] lg:leading-[1.4]">
-                    Limited drops from independent brands, on one live clock.{" "}
-                    {live ? "On the App Store now." : "On the App Store January 1."}
-                  </p>
-                  {offerApp ? null : (
-                    <button
-                      type="button"
-                      onClick={() => goToForm("BRAND")}
-                      className="mt-1 hidden h-11 cursor-pointer items-center text-[14px] text-mute underline decoration-peri/60 underline-offset-[3px] lg:inline-flex [@media(max-height:719px)]:hidden [@media(hover:hover)]:hover:text-ink"
-                    >
-                      Run a brand? Apply to launch a drop
-                    </button>
-                  )}
-                </div>
-                <div ref={heroFormRef} className="flex w-full flex-col items-center lg:items-start">
+              {/* Under the word: what it is on the left, the form on the right. One column on small screens.
+                  In the page's order the form comes before the brand link, so the keyboard reaches it first. */}
+              <div className="mt-3 grid w-[min(92vw,1180px,158dvh)] grid-cols-1 items-start gap-x-16 gap-y-3 lg:mt-2 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-y-0">
+                <p className="mx-auto max-w-[36ch] text-center text-[16px] leading-[1.45] text-soft sm:text-[18px] lg:col-start-1 lg:row-start-1 lg:mx-0 lg:max-w-[30ch] lg:text-left lg:text-[21px] lg:leading-[1.4]">
+                  Limited drops from independent brands, on one live clock.{" "}
+                  {live ? "On the App Store now." : "On the App Store January 1."}
+                </p>
+                <div
+                  ref={heroFormRef}
+                  className="flex w-full flex-col items-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:items-start"
+                >
                   {offerApp ? (
                     <AppStoreButton />
                   ) : (
-                    <>
-                      <WaitlistForm onPulse={pulse} roleSwitch={false} perk align="split" onJoined={onJoined} />
-                      <button
-                        type="button"
-                        onClick={() => goToForm("BRAND")}
-                        className="mt-1 inline-flex h-11 cursor-pointer items-center text-[13.5px] text-mute underline decoration-peri/60 underline-offset-[3px] lg:hidden [@media(max-height:799px)]:hidden [@media(hover:hover)]:hover:text-ink"
-                      >
-                        Run a brand? Apply to launch a drop
-                      </button>
-                    </>
+                    <WaitlistForm onPulse={pulse} roleSwitch={false} perk align="split" onJoined={onJoined} />
                   )}
                 </div>
+                {offerApp ? null : (
+                  <button
+                    type="button"
+                    onClick={() => goToForm("BRAND")}
+                    className="mx-auto -mt-2 inline-flex h-11 cursor-pointer items-center text-[13.5px] text-mute underline decoration-peri/60 underline-offset-[3px] lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mt-1 lg:self-start lg:text-[14px] [@media(max-height:799px)]:hidden [@media(hover:hover)]:hover:text-ink"
+                  >
+                    Run a brand? Apply to launch a drop
+                  </button>
+                )}
               </div>
               {sceneOff ? (
                 <div className="relative -mx-5 mt-10 flex w-[calc(100%+2.5rem)] justify-center overflow-hidden pb-9 pt-14">
@@ -633,7 +601,7 @@ export function LandingPage() {
           </div>
         </div>
 
-        <Features outerRef={featSectionRef} scene={!sceneOff} onPart={() => pulse(0.45)} />
+        <Concept outerRef={featSectionRef} scene={!sceneOff} onPart={() => pulse(0.45)} />
 
         {/* The ending: the world in the void, and the signup beside it. */}
         <section

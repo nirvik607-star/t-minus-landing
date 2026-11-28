@@ -38,7 +38,7 @@ export interface DirectorInput {
   /** 0..1 from the demos: how urgent the thing on screen is. Speeds and brightens the disk. */
   energy?: number;
   /** Wide screens: the ring that frames the pinned demo, CSS px. */
-  stage?: { cx: number; cy: number; r: number; guardX?: number } | null;
+  stage?: { cx: number; cy: number; r: number; guardX?: number; endCx?: number } | null;
 }
 
 export interface SceneValues {
@@ -230,7 +230,7 @@ export function insideFraming(
   stage?: { cx: number; cy: number; r: number } | null
 ): Framing {
   if (stage && stage.r > 0) {
-    return { elev: 90, cx: stage.cx, cy: stage.cy, r: stage.r, diskOut: 3.2, exposure: 2.4 };
+    return { elev: 90, cx: stage.cx, cy: stage.cy, r: stage.r, diskOut: 3.6, exposure: 2.4 };
   }
   const pad = w < 640 ? 20 : 40;
   // Never so small that it cuts into a line of text in the middle of the screen.
@@ -247,11 +247,12 @@ export function insideFraming(
 export function endingFraming(
   w: number,
   h: number,
-  stage?: { cx: number; cy: number; r: number } | null
+  stage?: { cx: number; cy: number; r: number; endCx?: number } | null
 ): Framing {
   if (stage && stage.r > 0) {
     const r = Math.min(stage.r, Math.max(240, 0.37 * h));
-    return { elev: 90, cx: stage.cx, cy: stage.cy, r, diskOut: 3.3, exposure: 2.5 };
+    // It moves aside, to leave the signup its column.
+    return { elev: 90, cx: stage.endCx || stage.cx, cy: stage.cy, r, diskOut: 3.3, exposure: 2.5 };
   }
   const r = Math.min(0.4 * w, 0.2 * h, 230);
   return { elev: 90, cx: w / 2, cy: Math.max(r + 84, 0.29 * h), r, diskOut: 4.2, exposure: 2.4 };
@@ -445,7 +446,13 @@ export function direct(input: DirectorInput): SceneValues {
         ? lerp(
             w + 120,
             input.stage.guardX,
-            exitPx > 0 || closing > 0.001 ? 1 : smooth(0.5, 0.86, polar)
+            // Beside the dial and beside the ending the copy has a column to
+            // keep clear; in between, the ring stands alone mid-screen.
+            closing > 0.001
+              ? smoother(0, 0.5, closing)
+              : exitPx > 0
+                ? 1 - dive
+                : smooth(0.5, 0.86, polar)
           )
         : 0,
   };
