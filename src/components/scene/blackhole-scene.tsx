@@ -32,6 +32,8 @@ export interface SceneInputs {
   energy?: number;
   /** Wide screens: the ring that frames the pinned demo, in CSS px. */
   stage?: { cx: number; cy: number; r: number; guardX: number; endCx?: number } | null;
+  /** The globe's place at the ending, measured by the page. */
+  ending?: { cy: number; r: number } | null;
 }
 
 export interface SceneControl {
@@ -364,6 +366,7 @@ export function BlackholeScene({
         clearY: inputsRef?.current.fadeLine,
         energy: energySmooth,
         stage: inputsRef?.current.stage,
+        ending: inputsRef?.current.ending,
       });
 
       const settled = introClock >= INTRO_SECONDS;

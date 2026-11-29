@@ -6,7 +6,7 @@ Bar: design 9 | usability 9 | creativity 9 | content 9 (each out of 10, fresh re
 Calibration offset: none yet (no user estimate received)
 Usage: not readable
 Gate: stills approved no | final render not applicable (the deliverable is the site)
-Best so far: round 13, `cook/stills/r14/` (not yet scored)
+Best so far: round 14, `cook/stills/r15/` (not yet scored)
 
 Correction, 05:20: the times first written for rounds 1 and 2 were estimates, not clock readings, and ran about 90 minutes ahead. They are replaced below with times taken from the commit log.
 
@@ -390,4 +390,24 @@ Scores: not run. The owner is reviewing direction first.
 Measured: `tsc --noEmit` clean; axe-core reports no violations; functional script passes with no text under 12px and no target under 44px (the scaled demos that broke that floor are gone); four extra sizes render without horizontal overflow or console errors, and a phone on its side gets the static layout without errors; no-WebGL page renders complete; area-code table: 417 codes, all eleven required lookups pass, every US point inside its state (data agent's verification, re-run not repeated by me).
 Not checked: the static export build since the redesign (the server build passes); real-device frame rate; a real screen reader; the globe against a real, populated list.
 Open: the page's globe is empty until there are signups and a host that can save them; three area-code overlays are hand-entered and five codes are newer than the source snapshot (see the data agent's notes in `src/lib/globe/README.md`).
+
+## Round 14
+
+Time: 2026-11-29 | owner present
+Feedback (owner, on round 13): "I like the concepts but the composition could definitely use work."
+Focus: composition only. No new ideas, no copy changes.
+
+What was wrong, by looking: the page changed its axis four times. The hero was a centred poster over a two-column block; the dial sat left with text right; the statements were centred; the ending was a globe cut off at the left edge with a column at the right. MINUS floated inside its box, so "Fashion." and "the Noise." did not sit on its edges. The hole was pushed nearly off the hero.
+
+Changes:
+- One centre line from the first screen to the last. Hero, dial, statements and ending all sit on it, so the hole never leaves the middle of the page during the scroll.
+- Hero: MINUS fills its box exactly; "Fashion." and "the Noise." sit on its left and right edges. Under it one centred column: the line, the perk on one line, the form, then the hole and clock. The brand link moved to the header as "For brands" (it swaps with the Join button once you scroll).
+- Dial: centred, with the premise beneath it.
+- Ending: the globe whole and centred above the headline, count and form; its size is whatever the copy leaves, so nothing is cropped at any screen size. The second explanatory paragraph is gone.
+- Statements: larger type; the ring sits a little lower to clear the header.
+
+Stills: `cook/stills/r15/`
+Scores: not run; the owner is reviewing.
+Measured: `tsc --noEmit` clean; axe-core no violations; functional script passes (no text under 12px, no target under 44px, forms, keyboard order, no console errors); four extra sizes and a phone on its side render without horizontal overflow or errors; no-WebGL page renders complete.
+Not checked: builds this round; real-device frame rate; a real screen reader.
 

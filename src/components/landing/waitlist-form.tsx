@@ -262,7 +262,7 @@ export function WaitlistForm({
 
       {perk && role === "SHOPPER" ? (
         <PerkLine
-          className={`${roleSwitch ? "mt-3" : "[@media(max-height:799px)]:hidden"} w-full ${
+          className={`${roleSwitch ? "mt-3" : "sm:-mx-24 sm:w-auto sm:whitespace-nowrap [@media(max-height:799px)]:hidden"} w-full ${
             align === "split" ? "text-center lg:text-left" : "text-center"
           }`}
         />

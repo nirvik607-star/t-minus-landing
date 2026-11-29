@@ -39,6 +39,8 @@ export interface DirectorInput {
   energy?: number;
   /** Wide screens: the ring that frames the pinned demo, CSS px. */
   stage?: { cx: number; cy: number; r: number; guardX?: number; endCx?: number } | null;
+  /** The globe's place at the ending, measured by the page. */
+  ending?: { cy: number; r: number } | null;
 }
 
 export interface SceneValues {
@@ -167,19 +169,22 @@ function silhouetteFraming(w: number, h: number): Framing {
 }
 
 /** Top-down: the hole as a dial with the clock in the void. */
-export function isWideDial(w: number, h: number): boolean {
-  return w >= 1080 && w / h > 1.25;
+export function isWideDial(_w: number, _h: number): boolean {
+  // The dial sits on the centre line at every size now; nothing stands beside it.
+  return false;
 }
 
 export function dialFraming(w: number, h: number): Framing {
-  const wide = isWideDial(w, h);
-  const r = wide ? Math.min(0.228 * h, 0.145 * w) : Math.min(0.36 * w, 0.185 * h);
+  // On the page's centre line at every size, with the premise beneath it.
+  const phone = w < 700;
+  const r = phone ? Math.min(0.36 * w, 0.185 * h) : Math.min(0.3 * w, 0.2 * h);
   return {
     elev: 90,
-    cx: wide ? w * 0.335 : w / 2,
-    cy: wide ? h * 0.5 : h * 0.36,
+    cx: w / 2,
+    cy: phone ? h * 0.36 : h * 0.35,
     r,
-    diskOut: 4.9,
+    // Tighter on larger screens, so the ring ends above the premise.
+    diskOut: phone ? 4.9 : 3.9,
     exposure: 2.4,
   };
 }
@@ -247,15 +252,12 @@ export function insideFraming(
 export function endingFraming(
   w: number,
   h: number,
-  stage?: { cx: number; cy: number; r: number; endCx?: number } | null
+  ending?: { cy: number; r: number } | null
 ): Framing {
-  if (stage && stage.r > 0) {
-    const r = Math.min(stage.r, Math.max(240, 0.37 * h));
-    // It moves aside, to leave the signup its column.
-    return { elev: 90, cx: stage.endCx || stage.cx, cy: stage.cy, r, diskOut: 3.3, exposure: 2.5 };
-  }
-  const r = Math.min(0.4 * w, 0.2 * h, 230);
-  return { elev: 90, cx: w / 2, cy: Math.max(r + 84, 0.29 * h), r, diskOut: 4.2, exposure: 2.4 };
+  // The page measures its closing copy and says how much room the globe has.
+  const r = ending && ending.r > 0 ? ending.r : Math.min(0.4 * w, 0.2 * h, 230);
+  const cy = ending && ending.r > 0 ? ending.cy : Math.max(r + 84, 0.29 * h);
+  return { elev: 90, cx: w / 2, cy, r, diskOut: w < 700 ? 4.2 : 3.7, exposure: 2.45 };
 }
 
 export function direct(input: DirectorInput): SceneValues {
@@ -293,7 +295,7 @@ export function direct(input: DirectorInput): SceneValues {
   let world = 0;
   if (closing > 0.001) {
     const k = smoother(0, 1, closing);
-    f = mixFraming(inside, endingFraming(w, h, input.stage), k);
+    f = mixFraming(inside, endingFraming(w, h, input.ending), k);
     polar = 1;
     world = smooth(0.16, 0.58, closing);
   }

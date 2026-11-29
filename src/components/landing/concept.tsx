@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useLayoutEffect, useRef } from "react";
-import { isWideStage, stageLayout } from "@/lib/scene/director";
+import { isWideStage } from "@/lib/scene/director";
 import { sceneStage, setSceneEnergy } from "@/lib/scene/energy";
 
 /**
@@ -59,13 +59,13 @@ export function Concept({ outerRef, scene, onPart }: ConceptProps) {
         sceneStage.on = false;
         return;
       }
-      const side = stageLayout(w, h);
       sceneStage.on = true;
       sceneStage.cx = w / 2;
-      sceneStage.cy = h / 2;
-      sceneStage.r = Math.min(h / 2 - 54, 0.3 * w, 470);
-      sceneStage.endCx = side.cx;
-      sceneStage.guardX = side.copyLeft - 6;
+      // A little below centre, so the ring clears the header.
+      sceneStage.cy = h / 2 + 14;
+      sceneStage.r = Math.min(h / 2 - 66, 0.3 * w, 470);
+      sceneStage.endCx = 0;
+      sceneStage.guardX = 0;
     };
     update();
     window.addEventListener("resize", update, { passive: true });
@@ -135,13 +135,13 @@ export function Concept({ outerRef, scene, onPart }: ConceptProps) {
             }}
             data-statement={s.id}
             className={`flex flex-col items-center justify-center text-center ${
-              scene ? "min-h-[88dvh]" : "py-14"
+              scene ? "min-h-[88dvh] lg:pt-[28px]" : "py-14"
             }`}
           >
-            <h2 className="headline max-w-[11ch] text-[clamp(2.6rem,5.4vw,5rem)] leading-[0.98] text-ink">
+            <h2 className="headline max-w-[11ch] text-[clamp(2.75rem,6vw,5.75rem)] leading-[0.96] text-ink">
               {s.line}
             </h2>
-            <p className="mt-6 max-w-[30ch] text-[18px] leading-[1.5] text-soft lg:text-[20px]">
+            <p className="mt-7 max-w-[28ch] text-[18px] leading-[1.5] text-soft lg:mt-8 lg:text-[21px]">
               {s.body}
             </p>
           </li>

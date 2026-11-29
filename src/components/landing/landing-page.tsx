@@ -8,14 +8,7 @@ import {
   type SceneFrame,
   type SceneInputs,
 } from "@/components/scene/blackhole-scene";
-import {
-  dialFraming,
-  endingFraming,
-  isWideDial,
-  isWideStage,
-  smooth,
-  stageLayout,
-} from "@/lib/scene/director";
+import { dialFraming, smooth } from "@/lib/scene/director";
 import { TWord } from "@/components/glyph/t-word";
 import { TMinusWordmark } from "@/components/landing/t-minus-wordmark";
 import {
@@ -67,7 +60,7 @@ function PulseLine({
   const count = data?.count ?? 0;
   const showCount = count >= PULSE_MIN_COUNT;
   return (
-    <div className="mt-4 flex min-h-[3.1em] flex-col items-center gap-1 text-[15px] leading-[1.35] text-soft xl:items-start">
+    <div className="mt-3 flex min-h-[3.1em] flex-col items-center gap-1 text-[15px] leading-[1.35] text-soft">
       {showCount ? (
         <p>
           <span className="value font-semibold text-ink">{count.toLocaleString("en-US")}</span> on
@@ -146,6 +139,8 @@ export function LandingPage() {
   const headerScrimRef = useRef<HTMLDivElement | null>(null);
   const closingPhoneRef = useRef<HTMLInputElement | null>(null);
   const closingBodyRef = useRef<HTMLDivElement | null>(null);
+  const closingCopyRef = useRef<HTMLDivElement | null>(null);
+  const brandLinkRef = useRef<HTMLButtonElement | null>(null);
   const featSectionRef = useRef<HTMLElement | null>(null);
   const underlayRef = useRef<HTMLDivElement | null>(null);
   const minusReveal = useRef(0);
@@ -172,12 +167,16 @@ export function LandingPage() {
         closing.getBoundingClientRect().bottom + window.scrollY;
     }
     const body = closingBodyRef.current;
-    if (body && !sceneOffRef.current) {
-      const wideEnd = isWideStage(w, h);
-      const end = endingFraming(w, h, wideEnd ? { ...stageLayout(w, h) } : null);
-      // Small screens: the copy starts under the ring. Wide: it takes the feature copy's column.
-      body.style.setProperty("--end-top", `${Math.round(end.cy + end.r * 1.34 + 14)}px`);
-      body.style.setProperty("--end-col", `${stageLayout(w, h).copyW}px`);
+    const copy = closingCopyRef.current;
+    if (body && copy && !sceneOffRef.current) {
+      // The ending: the globe takes the room the closing copy leaves above
+      // it, on the centre line, and the copy starts right under its ring.
+      const headerH = w < 640 ? 56 : 68;
+      const room = h - headerH - 64 - copy.offsetHeight - 26;
+      const r = Math.max(96, Math.min(0.3 * h, 0.42 * w, room / 2.5));
+      const cy = headerH + 12 + r * 1.22;
+      inputsRef.current.ending = { cy, r };
+      body.style.setProperty("--end-top", `${Math.round(cy + r * 1.3 + 10)}px`);
     }
     const strip = horizonClockRef.current;
     if (strip && strip.offsetWidth > 0) anchors.current.stripHalf = strip.offsetWidth / 2;
@@ -185,24 +184,14 @@ export function LandingPage() {
     const premise = premiseRef.current;
     if (premise && !sceneOffRef.current) {
       const dial = dialFraming(w, h);
-      const ring = dial.r * 2.22;
-      if (isWideDial(w, h)) {
-        // Same column the feature copy takes beside the ring, so the text
-        // edge does not move between the dial and what follows.
-        const col = isWideStage(w, h) ? stageLayout(w, h) : null;
-        const left = col ? col.copyLeft : dial.cx + ring + 56;
-        premise.style.left = `${left}px`;
-        premise.style.right = "auto";
-        premise.style.top = "50%";
-        premise.style.width = `${col ? col.copyW : Math.max(260, Math.min(440, w - left - 80))}px`;
-        premise.style.transform = "translateY(-50%)";
-        premise.style.textAlign = "left";
-      } else {
+      // Where the ring's light ends: tighter on larger screens.
+      const ring = dial.r * (w < 700 ? 2.22 : 1.8);
+      {
         const top = Math.min(dial.cy + ring + 18, h * 0.985 - premise.offsetHeight);
         premise.style.left = "50%";
         premise.style.right = "auto";
         premise.style.top = `${top}px`;
-        premise.style.width = `min(${w - 40}px, 440px)`;
+        premise.style.width = `min(${w - 40}px, ${w < 700 ? 440 : 600}px)`;
         premise.style.transform = "translateX(-50%)";
         premise.style.textAlign = "center";
       }
@@ -351,6 +340,11 @@ export function LandingPage() {
     write("hx-p", headerExtrasRef.current, "pointer-events", showJoin ? "auto" : "none");
     // Hidden controls must not take keyboard focus.
     write("hx-v", headerExtrasRef.current, "visibility", showJoin ? "visible" : "hidden");
+    // At the top, where the hero's own form is the call to action, the
+    // header's right side carries the door for brands instead.
+    const showBrand = f.settled && !showJoin && f.heroReveal > 0.9 && pin < 0.2;
+    write("bl-o", brandLinkRef.current, "opacity", showBrand ? "1" : "0");
+    write("bl-v", brandLinkRef.current, "visibility", showBrand ? "visible" : "hidden");
   }, []);
 
   // Without WebGL2 there is no scene to follow: lay the same content out
@@ -437,6 +431,17 @@ export function LandingPage() {
         >
           Skip intro
         </button>
+        {offerApp ? null : (
+          <button
+            ref={brandLinkRef}
+            type="button"
+            onClick={() => goToForm("BRAND")}
+            style={{ opacity: 0, visibility: "hidden" }}
+            className="pointer-events-auto absolute right-3 top-1/2 h-11 -translate-y-1/2 cursor-pointer px-2 text-[14px] font-medium text-soft underline decoration-peri/60 underline-offset-[4px] transition-opacity duration-200 ease-out sm:right-8 lg:right-20 [@media(hover:hover)]:hover:text-ink"
+          >
+            For brands
+          </button>
+        )}
         <div
           ref={headerExtrasRef}
           style={{ opacity: 0, pointerEvents: "none", visibility: "hidden" }}
@@ -526,46 +531,32 @@ export function LandingPage() {
                 sceneOff ? "relative" : "absolute inset-x-0 top-0"
               } flex flex-col items-center px-5 pt-[calc(56px+1.6dvh)] will-change-transform sm:pt-[calc(68px+2dvh)]`}
             >
-              {/* The statement at poster scale: the two serif lines hang off the ends of the word. */}
-              <h1 className="flex w-[min(92vw,1180px,158dvh)] flex-col">
-                <span className="statement self-start text-[clamp(1.9rem,min(3.5vw,6dvh),3.3rem)] leading-[1] text-ink">
+              {/* The statement at poster scale. The word fills its box exactly, so
+                  the two serif lines sit on its own left and right edges. */}
+              <h1 className="flex w-[min(92vw,1180px,120dvh)] flex-col">
+                <span className="statement self-start text-[clamp(1.9rem,min(3.6vw,6.2dvh),3.4rem)] leading-[1] text-ink">
                   Fashion.
                 </span>
                 <TWord
                   text="MINUS"
                   variant="monogram"
                   label="minus"
-                  className="my-1 h-[calc(92vw/4.3)] w-full sm:my-1.5 sm:h-[calc(min(92vw,1180px,158dvh)/4.7)]"
+                  className="my-1 h-[calc(min(92vw,1180px,120dvh)/4.38)] w-full sm:my-2"
                 />
-                <span className="statement self-end text-[clamp(1.9rem,min(3.5vw,6dvh),3.3rem)] leading-[1] text-ink">
+                <span className="statement self-end text-[clamp(1.9rem,min(3.6vw,6.2dvh),3.4rem)] leading-[1] text-ink">
                   the Noise.
                 </span>
               </h1>
-              {/* Under the word: what it is on the left, the form on the right. One column on small screens.
-                  In the page's order the form comes before the brand link, so the keyboard reaches it first. */}
-              <div className="mt-3 grid w-[min(92vw,1180px,158dvh)] grid-cols-1 items-start gap-x-16 gap-y-3 lg:mt-2 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-y-0">
-                <p className="mx-auto max-w-[36ch] text-center text-[16px] leading-[1.45] text-soft sm:text-[18px] lg:col-start-1 lg:row-start-1 lg:mx-0 lg:max-w-[30ch] lg:text-left lg:text-[21px] lg:leading-[1.4]">
-                  Limited drops from independent brands, on one live clock.{" "}
-                  {live ? "On the App Store now." : "On the App Store January 1."}
-                </p>
-                <div
-                  ref={heroFormRef}
-                  className="flex w-full flex-col items-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:items-start"
-                >
-                  {offerApp ? (
-                    <AppStoreButton />
-                  ) : (
-                    <WaitlistForm onPulse={pulse} roleSwitch={false} perk align="split" onJoined={onJoined} />
-                  )}
-                </div>
-                {offerApp ? null : (
-                  <button
-                    type="button"
-                    onClick={() => goToForm("BRAND")}
-                    className="mx-auto -mt-2 inline-flex h-11 cursor-pointer items-center text-[13.5px] text-mute underline decoration-peri/60 underline-offset-[3px] lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mt-1 lg:self-start lg:text-[14px] [@media(max-height:799px)]:hidden [@media(hover:hover)]:hover:text-ink"
-                  >
-                    Run a brand? Apply to launch a drop
-                  </button>
+              {/* Everything under the word sits on the page's centre line, down to the clock in the hole. */}
+              <p className="mt-4 max-w-[34ch] text-center text-[16px] leading-[1.45] text-soft sm:mt-3 sm:max-w-none sm:text-[19px]">
+                Limited drops from independent brands, on one live clock.{" "}
+                {live ? "On the App Store now." : "On the App Store January 1."}
+              </p>
+              <div ref={heroFormRef} className="mt-4 flex w-full flex-col items-center">
+                {offerApp ? (
+                  <AppStoreButton />
+                ) : (
+                  <WaitlistForm onPulse={pulse} roleSwitch={false} perk onJoined={onJoined} />
                 )}
               </div>
               {sceneOff ? (
@@ -607,7 +598,7 @@ export function LandingPage() {
         <section
           ref={closingRef}
           data-section="closing"
-          className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[1360px] flex-col px-5 pb-16 sm:px-10 lg:px-20"
+          className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[1360px] flex-col px-5 pb-16 sm:px-10"
         >
           {sceneOff ? (
             <div className="mx-auto mt-16 size-[min(78vw,340px)]">
@@ -617,38 +608,31 @@ export function LandingPage() {
           <div
             ref={closingBodyRef}
             className={`flex w-full flex-1 flex-col items-center text-center ${
-              sceneOff ? "pt-8" : "justify-start pt-[var(--end-top,56dvh)] xl:justify-center xl:pt-0"
-            } xl:ml-auto xl:w-[var(--end-col,400px)] xl:items-start xl:text-left`}
+              sceneOff ? "pt-8" : "pt-[var(--end-top,56dvh)]"
+            }`}
           >
-            <h2 className="statement text-[clamp(2.7rem,4.6vw,4.4rem)] leading-[0.96] text-ink">
-              {closingRole === "BRAND" ? (
-                <>
-                  Launch on your own <span className="text-ice">clock.</span>
-                </>
-              ) : (
-                <>
-                  Be ready at <span className="text-ice">zero.</span>
-                </>
-              )}
-            </h2>
-            <PulseLine data={pulseData} pinged={pinged} self={selfPlace} />
-            <p className="mt-3 hidden max-w-[40ch] text-[17px] leading-[1.5] text-soft xl:block">
-              {closingRole === "BRAND"
-                ? "Keep your identity, your pricing and your checkout. Turn each collection into a scheduled release, and run your membership inside the app."
-                : live
-                  ? "T^minus is live. Leave your number for drop alerts."
-                  : "One text the moment T^minus is live. After that, only drop alerts."}
-            </p>
-            <div ref={closingFormRef} className="mt-4 flex w-full flex-col items-center xl:mt-6 xl:items-start">
-              <WaitlistForm
-                inputRef={closingPhoneRef}
-                requestedRole={requestedRole}
-                onPulse={pulse}
-                onRoleChange={setClosingRole}
-                onJoined={onJoined}
-                align="split"
-                perk
-              />
+            <div ref={closingCopyRef} className="flex w-full flex-col items-center">
+              <h2 className="statement text-[clamp(2.6rem,5vw,4.5rem)] leading-[0.96] text-ink">
+                {closingRole === "BRAND" ? (
+                  <>
+                    Launch on your own <span className="text-ice">clock.</span>
+                  </>
+                ) : (
+                  <>
+                    Be ready at <span className="text-ice">zero.</span>
+                  </>
+                )}
+              </h2>
+              <PulseLine data={pulseData} pinged={pinged} self={selfPlace} />
+              <div ref={closingFormRef} className="mt-3 flex w-full flex-col items-center">
+                <WaitlistForm
+                  inputRef={closingPhoneRef}
+                  requestedRole={requestedRole}
+                  onPulse={pulse}
+                  onRoleChange={setClosingRole}
+                  onJoined={onJoined}
+                />
+              </div>
             </div>
           </div>
           <footer className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-x-1 px-5 pb-2 text-[13px] text-soft sm:pb-3">
