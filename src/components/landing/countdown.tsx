@@ -61,16 +61,6 @@ export function useLaunchClock(): ClockParts {
   return parts;
 }
 
-/** The mark that opens every readout: the wordmark's T and the operator. */
-function Prefix({ plus, className = "" }: { plus: boolean; className?: string }) {
-  return (
-    <span aria-hidden="true" className={`inline-flex items-baseline ${className}`}>
-      <span className="font-display font-semibold italic">T</span>
-      <span className="font-sans font-medium">{plus ? "+" : "−"}</span>
-    </span>
-  );
-}
-
 function spoken(p: ClockParts) {
   if (!p.ready) return "Countdown to launch";
   const lead = p.plus ? "Launched" : "Launches in";
@@ -94,41 +84,55 @@ function Unit({ value, unit, numeralClass, unitClass }: UnitProps) {
   );
 }
 
-/** The strip that sits inside the event horizon under the form. */
+/**
+ * The countdown inside the event horizon. One lockup on one baseline: the T
+ * and its minus are set tight against the days, so it reads "T minus 33
+ * days", and every pair after it keeps the same interval.
+ */
 export function HorizonClock({ parts, joined = false }: { parts: ClockParts; joined?: boolean }) {
-  const numeral =
-    "text-[31px] leading-[0.9] tracking-[-0.03em] text-ink sm:text-[46px]";
-  const unit = "ml-[3px] mt-[2px] text-[14px] leading-none text-[#A9ACF0] sm:text-[17px]";
+  const pair = "inline-flex items-baseline";
+  const num = "value font-sans font-semibold tracking-[-0.035em]";
+  // Unit marks hang from the cap line of the numerals.
+  const unit =
+    "ml-[0.1em] inline-block -translate-y-[1.22em] font-mono text-[12px] font-medium leading-none text-[#A9ACF0] sm:-translate-y-[1.52em] sm:text-[0.3em]";
   return (
     <div
       role="timer"
       aria-label={spoken(parts)}
       className="flex select-none flex-col items-center whitespace-nowrap"
     >
-      <div aria-hidden="true" className="flex items-start gap-2.5 sm:gap-4">
-        <Prefix
-          plus={parts.plus}
-          className="text-[31px] leading-[0.9] text-ink sm:text-[46px]"
-        />
-        <Unit value={parts.days} unit="d" numeralClass={numeral} unitClass={unit} />
-        <Unit value={parts.hours} unit="h" numeralClass={numeral} unitClass={unit} />
-        <Unit value={parts.minutes} unit="m" numeralClass={numeral} unitClass={unit} />
-        {/* The seconds are the live value: the one ice-blue thing in the view,
-            unless the page hands that to a word (the closing's "zero."). */}
-        <Unit
-          value={parts.seconds}
-          unit="s"
-          numeralClass={numeral.replace("text-ink", "text-[color:var(--live,#97DFFC)]")}
-          unitClass={unit}
-        />
+      <div
+        aria-hidden="true"
+        className="flex items-baseline gap-[0.34em] text-[33px] leading-none text-ink sm:text-[56px]"
+      >
+        <span className={pair}>
+          {/* The serif T is cut a little larger so its cap height matches the numerals. */}
+          <span className="-mr-[0.01em] font-display text-[1.02em] font-semibold italic leading-none">T</span>
+          <span className="ml-[0.03em] mr-[0.08em] inline-block -translate-y-[0.07em] font-sans font-semibold">{parts.plus ? "+" : "\u2212"}</span>
+          <span className={num}>{parts.days}</span>
+          <span className={unit}>d</span>
+        </span>
+        <span className={pair}>
+          <span className={num}>{parts.hours}</span>
+          <span className={unit}>h</span>
+        </span>
+        <span className={pair}>
+          <span className={num}>{parts.minutes}</span>
+          <span className={unit}>m</span>
+        </span>
+        {/* The seconds are the live value: the one ice-blue thing in the view. */}
+        <span className={pair}>
+          <span className={`${num} text-ice`}>{parts.seconds}</span>
+          <span className={unit}>s</span>
+        </span>
       </div>
-      <p className="mt-2.5 font-sans text-[13px] leading-none text-mute sm:mt-3">
+      <p className="mt-3 font-sans text-[13px] leading-none text-mute sm:mt-4 sm:text-[14px]">
         {joined ? (
           <span className="text-ink">You&rsquo;re in. See you at zero.</span>
         ) : parts.plus ? (
           "Live on the App Store"
         ) : (
-          `Launches midnight ET, ${LAUNCH_DATE_LONG}`
+          `until launch. Midnight ET, ${LAUNCH_DATE_LONG}`
         )}
       </p>
     </div>
@@ -150,16 +154,18 @@ export function DialClock({ parts }: { parts: ClockParts }) {
       aria-label={spoken(parts)}
       className="flex w-[18.75em] select-none flex-col items-center whitespace-nowrap"
     >
-      <div aria-hidden="true" className="flex items-start">
-        <Prefix plus={parts.plus} className="mr-[0.05em] text-[5.25em] leading-[0.8] text-ink" />
-        <span className="value font-sans text-[7.4em] font-semibold leading-[0.8] tracking-[-0.045em] text-ink">
-          {parts.days}
+      {/* The same lockup as the horizon's: T and minus tight against the days, on one baseline. */}
+      <div aria-hidden="true" className="flex items-baseline text-[6.3em] leading-[0.82] text-ink">
+        <span className="-mr-[0.01em] font-display text-[1.02em] font-semibold italic leading-none">T</span>
+        <span className="ml-[0.03em] mr-[0.07em] inline-block -translate-y-[0.07em] font-sans font-semibold">
+          {parts.plus ? "+" : "\u2212"}
         </span>
-        <span className="ml-[0.07em] mt-[0.2em] font-mono text-[max(15px,1.6em)] font-medium leading-none text-[#A9ACF0]">
+        <span className="value font-sans font-semibold tracking-[-0.045em]">{parts.days}</span>
+        <span className="ml-[0.07em] inline-block -translate-y-[1.75em] font-mono text-[max(15px,0.25em)] font-medium leading-none text-[#A9ACF0]">
           d
         </span>
       </div>
-      <div aria-hidden="true" className="mt-[1.25em] flex items-start gap-[1em]">
+      <div aria-hidden="true" className="mt-[1.1em] flex items-start gap-[1em]">
         <span className="inline-flex items-start">
           <span className={numeral}>{parts.hours}</span>
           <span className={unit}>h</span>

@@ -96,6 +96,8 @@ export interface SceneValues {
   fadeX: number;
   /** 0..1: the globe in the void at the ending. */
   world: number;
+  /** 0..1: light from the hole on the ground around it. */
+  halo: number;
 }
 
 interface Framing {
@@ -136,22 +138,21 @@ function mixFraming(a: Framing, b: Framing, t: number): Framing {
  * countdown inside it. On phones the hole is smaller and sits higher, so the
  * screen shows its whole upper half and the band of disk across its front.
  */
-export function horizonFraming(w: number, h: number, lift = 0, clearY = 0): Framing {
+export function horizonFraming(w: number, h: number, _lift = 0, clearY = 0): Framing {
   const phone = w < 700;
-  // The closing's hole is wider on phones, so the clock has room under a flatter crest.
-  const r = phone ? (lift > 0 ? 0.95 : 0.56) * w : Math.max(0.42 * w, Math.min(1.05 * w, 430));
-  let crest = phone
-    ? Math.min(0.345 * h, 320)
-    : Math.min(240, Math.max(128, 0.235 * h)) + lift * 0.5;
-  // Never rise into the form above it.
-  if (clearY > 0) crest = Math.max(118, Math.min(crest, h - clearY - (phone ? 64 : 40)));
+  // Wide and flat, so the void holds the clock and the signup with room to spare.
+  const r = phone ? 0.95 * w : Math.max(0.42 * w, 430);
+  // The crest sits just under the hero's lockup (clearY) and the hole takes
+  // the rest of the screen.
+  let crestY = clearY > 0 ? clearY + Math.max(24, Math.min(60, 0.045 * h)) : (phone ? 0.42 : 0.56) * h;
+  crestY = Math.max(0.3 * h, Math.min(crestY, h - 236));
   return {
-    elev: lift > 0 ? 13 : 9,
+    elev: 9,
     cx: w / 2,
-    cy: h - crest + r,
+    cy: crestY + r,
     r,
-    diskOut: lift > 0 ? 4.8 : phone ? 3.9 : 3.5,
-    exposure: lift > 0 ? 2.9 : 2.6,
+    diskOut: phone ? 3.9 : 3.5,
+    exposure: 2.6,
   };
 }
 
@@ -442,6 +443,7 @@ export function direct(input: DirectorInput): SceneValues {
     // Open from the dial onward. The features are far below the screen before then.
     cut: intro >= INTRO_SECONDS && pin > 0.5 ? 1 : 0,
     world,
+    halo: mass,
     // The guard slides in from the right edge as the ring grows, and back out as it leaves.
     fadeX:
       input.stage && input.stage.guardX && intro >= INTRO_SECONDS

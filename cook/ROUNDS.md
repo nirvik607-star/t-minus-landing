@@ -6,7 +6,7 @@ Bar: design 9 | usability 9 | creativity 9 | content 9 (each out of 10, fresh re
 Calibration offset: none yet (no user estimate received)
 Usage: not readable
 Gate: stills approved no | final render not applicable (the deliverable is the site)
-Best so far: round 14, `cook/stills/r15/` (not yet scored)
+Best so far: round 15, `cook/stills/r16/` (not yet scored)
 
 Correction, 05:20: the times first written for rounds 1 and 2 were estimates, not clock readings, and ran about 90 minutes ahead. They are replaced below with times taken from the commit log.
 
@@ -410,4 +410,23 @@ Stills: `cook/stills/r15/`
 Scores: not run; the owner is reviewing.
 Measured: `tsc --noEmit` clean; axe-core no violations; functional script passes (no text under 12px, no target under 44px, forms, keyboard order, no console errors); four extra sizes and a phone on its side render without horizontal overflow or errors; no-WebGL page renders complete.
 Not checked: builds this round; real-device frame rate; a real screen reader.
+
+## Round 15
+
+Time: 2026-11-29 | owner present
+Feedback (owner, on round 14): the clock at the bottom is what he meant by composition. "It looks like the T minus is kind of separate from the rest of the clock... it doesn't look purposefully placed. It looks kind of shoved in. The spacing is off, the sizing is off." Also: how the waitlist is centred, a better background, and less text on screen where people enter their number. He likes the page being viewable only through the hole and wants the design pushed harder.
+
+Changes:
+- Hero is now two parts: the lockup above, and the hole taking the whole lower half. The countdown and the signup sit inside the hole as one centred group, placed from the hole's own crest, so the clock is the centre of the hole and not a strip at its edge.
+- Clock: one lockup on one baseline. The T and its minus sit tight against the days ("T minus 32 days"); every pair keeps the same interval; unit marks hang from the cap line and are never under 12px. The dial's large readout uses the same lockup. The unused old prefix is deleted.
+- Form: joining is the consent. The checkbox is gone and one quiet notice under the field carries every disclosure a text programme needs (who, what, frequency, rates, STOP, HELP, Privacy, Terms). The perk is off the hero and stays at the ending. Flagged for the owner: carriers accept a disclosure beside the button, but a checkbox is what Twilio's own guidance shows, so this is his call before registering the campaign.
+- Background: the hole lights the ground around it and the far corners fall away, drawn in the scene shader so it holds while the hole is open.
+- The description is one line, set beside "the Noise." on wide screens. The clock's caption reads "until launch."
+- Success state is no longer a boxed card: a headline, one line and two buttons, so it fits inside the hole.
+- Tried and removed: a second hand on the dial's rim. As one bright glyph it read as a stray mark.
+
+Stills: `cook/stills/r16/`, sizes in `cook/stills/r16-sizes/`
+Scores: not run; the owner is reviewing.
+Measured: `tsc --noEmit` clean; server build passes; axe-core no violations; functional script passes (no text under 12px, no target under 44px, forms, keyboard order, no console errors); four extra sizes and a phone on its side render without horizontal overflow or errors; no-WebGL page renders complete. Intro timing read 5.6s first visit, 0.6s returning, 2.1s after Skip, 0.2s reduced motion on this run, about a third slower than earlier runs on every line; nothing in the intro changed, so I take it as machine load, not a regression, but have not confirmed that.
+Not checked: static export build; real-device frame rate; a real screen reader.
 

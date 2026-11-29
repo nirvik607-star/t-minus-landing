@@ -57,16 +57,14 @@ export function WaitlistForm({
   const uid = useId();
   const phoneId = `${uid}-phone`;
   const brandId = `${uid}-brand`;
-  const consentId = `${uid}-consent`;
   const errorId = `${uid}-error`;
 
   const [role, setRole] = useState<WaitlistRole>("SHOPPER");
   const [phone, setPhone] = useState("");
   const [brand, setBrand] = useState("");
-  const [consent, setConsent] = useState(false);
   const [source, setSource] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{ field: "phone" | "brand" | "consent" | "form"; text: string } | null>(null);
+  const [error, setError] = useState<{ field: "phone" | "brand" | "form"; text: string } | null>(null);
   const [joined, setJoined] = useState<WaitlistRole | null>(null);
   const [shareNote, setShareNote] = useState<string | null>(null);
   const lastPulse = useRef(0);
@@ -109,10 +107,6 @@ export function WaitlistForm({
     }
     if (role === "BRAND" && !brand.trim()) {
       setError({ field: "brand", text: "Add your brand's name so we know who to contact." });
-      return;
-    }
-    if (!consent) {
-      setError({ field: "consent", text: "Tick the box so we're allowed to text you." });
       return;
     }
     setBusy(true);
@@ -192,30 +186,30 @@ export function WaitlistForm({
         ref={doneRef}
         tabIndex={-1}
         role="status"
-        className={`flex w-full max-w-[460px] flex-col rounded-[12px] border border-line bg-ground-deep/80 p-6 outline-none ${alignCls}`}
+        className={`flex w-full max-w-[460px] flex-col outline-none ${alignCls}`}
       >
-        <p className="statement text-[30px] text-ink sm:text-[34px]">
+        <p className="statement text-[28px] leading-[1.05] text-ink sm:text-[34px]">
           {joined === "BRAND" ? "Your brand is on the list." : "You're on the list."}
         </p>
-        <p className="mt-3 max-w-[36ch] text-[15px] leading-[1.5] text-soft">
+        <p className="mt-2 max-w-[40ch] text-[15px] leading-[1.45] text-soft">
           {joined === "BRAND"
             ? "We'll text you before launch about setting up your first drop."
             : "We'll text you on January 1, the moment T^minus is live."}
         </p>
-        <div className="mt-5 flex w-full flex-col gap-2.5 sm:flex-row">
+        <div className="mt-4 flex w-full gap-2.5">
           <button
             type="button"
             onClick={addToCalendar}
-            className="h-12 flex-1 cursor-pointer rounded-[8px] bg-ink px-4 text-[15px] font-semibold text-ground transition-opacity duration-150 active:opacity-70"
+            className="h-12 flex-1 cursor-pointer rounded-[8px] bg-ink px-3 text-[14px] font-semibold text-accent transition-opacity duration-150 active:opacity-70 sm:text-[15px]"
           >
-            Add January 1 to calendar
+            Add to calendar
           </button>
           <button
             type="button"
             onClick={share}
-            className="h-12 flex-1 cursor-pointer rounded-[8px] border border-line px-4 text-[15px] font-semibold text-ink transition-colors duration-150 [@media(hover:hover)]:hover:border-peri"
+            className="h-12 flex-1 cursor-pointer rounded-[8px] border border-white/30 px-3 text-[14px] font-semibold text-ink transition-colors duration-150 sm:text-[15px] [@media(hover:hover)]:hover:border-peri"
           >
-            {shareNote ?? "Send to a friend"}
+            {shareNote ?? "Tell a friend"}
           </button>
         </div>
       </div>
@@ -262,7 +256,7 @@ export function WaitlistForm({
 
       {perk && role === "SHOPPER" ? (
         <PerkLine
-          className={`${roleSwitch ? "mt-3" : "sm:-mx-24 sm:w-auto sm:whitespace-nowrap [@media(max-height:799px)]:hidden"} w-full ${
+          className={`${roleSwitch ? "mt-3 sm:-mx-24 sm:w-auto sm:whitespace-nowrap" : "sm:-mx-24 sm:w-auto sm:whitespace-nowrap"} w-full ${
             align === "split" ? "text-center lg:text-left" : "text-center"
           }`}
         />
@@ -328,50 +322,25 @@ export function WaitlistForm({
         </div>
       </div>
 
-      <div className="mt-3 flex w-full items-start gap-3 text-left">
-        <span className="relative mt-[1px] inline-flex size-6 shrink-0">
-          <input
-            id={consentId}
-            type="checkbox"
-            checked={consent}
-            aria-invalid={error?.field === "consent"}
-            onChange={(e) => {
-              setConsent(e.target.checked);
-              if (error) setError(null);
-            }}
-            className="peer absolute -inset-2.5 z-10 cursor-pointer opacity-0"
-          />
-          <span
-            aria-hidden="true"
-            className="flex size-6 items-center justify-center rounded-[6px] border-2 border-[#CDBEFF] bg-ground-deep/90 transition-colors duration-150 peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ice"
-          >
-            <svg
-              viewBox="0 0 16 16"
-              className={`size-3.5 text-ink transition-opacity duration-100 ${consent ? "opacity-100" : "opacity-0"}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M3.2 8.4l3 3 6.6-7" />
-            </svg>
-          </span>
-        </span>
-        <label htmlFor={consentId} className="cursor-pointer text-[13px] leading-[1.45] text-[#CFC6EA]">
-          Text me {SMS_PROGRAM.brand} launch and drop alerts. Up to{" "}
-          {SMS_PROGRAM.maxMessagesPerMonth} msgs/month. Msg &amp; data rates may
-          apply. Reply STOP to cancel, HELP for help.{" "}
-          <Link href="/privacy" className="py-3.5 text-ink underline decoration-peri/70 underline-offset-2">
-            Privacy
-          </Link>{" "}
-          and{" "}
-          <Link href="/terms" className="-mx-1 px-1 py-3.5 text-ink underline decoration-peri/70 underline-offset-2">
-            Terms
-          </Link>
-          .
-        </label>
-      </div>
+      {/* Joining is the consent: the form does one thing, and this says what
+          it is. Everything a text programme has to disclose is here, once. */}
+      <p
+        className={`mt-3 text-[12px] leading-[1.5] text-mute sm:-mx-14 ${
+          align === "split" ? "text-center lg:text-left" : align === "start" ? "text-left" : "text-center"
+        }`}
+      >
+        Joining means {SMS_PROGRAM.brand} can text you launch and drop alerts, up to{" "}
+        {SMS_PROGRAM.maxMessagesPerMonth} msgs/month. Msg &amp; data rates may apply. Reply STOP to
+        cancel, HELP for help.{" "}
+        <Link href="/privacy" className="-mx-1 px-1 py-4 text-soft underline decoration-peri/70 underline-offset-2">
+          Privacy
+        </Link>{" "}
+        and{" "}
+        <Link href="/terms" className="-mx-1.5 px-1.5 py-4 text-soft underline decoration-peri/70 underline-offset-2">
+          Terms
+        </Link>
+        .
+      </p>
 
       <p id={errorId} role="alert" className={`min-h-0 text-[13.5px] font-medium text-ink ${error ? "mt-2.5" : ""}`}>
         {error?.text}

@@ -8,7 +8,7 @@ import {
   type SceneFrame,
   type SceneInputs,
 } from "@/components/scene/blackhole-scene";
-import { dialFraming, smooth } from "@/lib/scene/director";
+import { dialFraming, horizonFraming, smooth } from "@/lib/scene/director";
 import { TWord } from "@/components/glyph/t-word";
 import { TMinusWordmark } from "@/components/landing/t-minus-wordmark";
 import {
@@ -140,6 +140,7 @@ export function LandingPage() {
   const closingPhoneRef = useRef<HTMLInputElement | null>(null);
   const closingBodyRef = useRef<HTMLDivElement | null>(null);
   const closingCopyRef = useRef<HTMLDivElement | null>(null);
+  const lockupRef = useRef<HTMLDivElement | null>(null);
   const brandLinkRef = useRef<HTMLButtonElement | null>(null);
   const featSectionRef = useRef<HTMLElement | null>(null);
   const underlayRef = useRef<HTMLDivElement | null>(null);
@@ -150,16 +151,30 @@ export function LandingPage() {
   sceneOffRef.current = sceneOff;
 
   // Geometry that only changes with the viewport.
-  const anchors = useRef({ heroFormBottom: 0, closingFormBottomDoc: 0, stripHalf: 160 });
+  const anchors = useRef({ lockupBottom: 0, clockDy: 96, closingFormBottomDoc: 0, stripHalf: 160 });
   const measure = useCallback(() => {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const form = heroFormRef.current;
     const hero = heroRef.current;
-    if (form && hero) {
+    const lockup = lockupRef.current;
+    const stripEl = horizonClockRef.current;
+    if (form && hero && lockup && !sceneOffRef.current) {
       // The hero is pinned to the top of the viewport, so offsets are viewport px.
-      anchors.current.heroFormBottom =
-        hero.offsetTop + form.offsetTop + form.offsetHeight;
+      const lockupBottom = hero.offsetTop + lockup.offsetTop + lockup.offsetHeight;
+      anchors.current.lockupBottom = lockupBottom;
+      // The hole takes the screen below the lockup. Inside it the clock and
+      // the signup are one group, set a little above the middle of the room.
+      const phone = w < 700;
+      const hf = horizonFraming(w, h, 0, lockupBottom + 22);
+      const crestY = hf.cy - hf.r;
+      const clockH = stripEl?.offsetHeight || (phone ? 58 : 84);
+      const gap = phone ? 22 : 30;
+      const group = clockH + gap + form.offsetHeight;
+      const top0 = crestY + (phone ? 40 : 54);
+      const start = top0 + Math.max(0, (h - 18 - top0 - group) * (phone ? 0.46 : 0.4));
+      anchors.current.clockDy = start + clockH / 2 - crestY;
+      hero.style.setProperty("--form-top", `${Math.round(start + clockH + gap)}px`);
     }
     const closing = closingFormRef.current;
     if (closing) {
@@ -240,15 +255,14 @@ export function LandingPage() {
     minusReveal.current = Math.min(1, f.heroReveal * 1.8);
 
     // The field stays clear of the hero's form above the horizon.
-    inputsRef.current.fadeLine = anchors.current.heroFormBottom + 22;
+    inputsRef.current.fadeLine = anchors.current.lockupBottom + 22;
 
     // Strip clock: inside the void, under the crest. As the camera rises it
     // travels to the centre of the void.
     const crestY = f.holeY - f.shadowR;
-    const room = h - crestY;
-    const low = crestY + Math.max(50, Math.min(room * 0.5, 96));
+    const low = crestY + anchors.current.clockDy;
     const stripY = Math.max(
-      crestY + 46,
+      crestY + 40,
       low + (Math.min(f.holeY, h * 0.5) - low) * smooth(0.04, 0.42, f.polar)
     );
     write(
@@ -528,35 +542,44 @@ export function LandingPage() {
               }}
               style={{ opacity: sceneOff ? 1 : 0 }}
               className={`${
-                sceneOff ? "relative" : "absolute inset-x-0 top-0"
+                sceneOff ? "relative" : "absolute inset-x-0 top-0 h-[100dvh]"
               } flex flex-col items-center px-5 pt-[calc(56px+1.6dvh)] will-change-transform sm:pt-[calc(68px+2dvh)]`}
             >
               {/* The statement at poster scale. The word fills its box exactly, so
                   the two serif lines sit on its own left and right edges. */}
-              <h1 className="flex w-[min(92vw,1180px,120dvh)] flex-col">
-                <span className="statement self-start text-[clamp(1.9rem,min(3.6vw,6.2dvh),3.4rem)] leading-[1] text-ink">
-                  Fashion.
-                </span>
-                <TWord
-                  text="MINUS"
-                  variant="monogram"
-                  label="minus"
-                  className="my-1 h-[calc(min(92vw,1180px,120dvh)/4.38)] w-full sm:my-2"
-                />
-                <span className="statement self-end text-[clamp(1.9rem,min(3.6vw,6.2dvh),3.4rem)] leading-[1] text-ink">
-                  the Noise.
-                </span>
-              </h1>
-              {/* Everything under the word sits on the page's centre line, down to the clock in the hole. */}
-              <p className="mt-4 max-w-[34ch] text-center text-[16px] leading-[1.45] text-soft sm:mt-3 sm:max-w-none sm:text-[19px]">
-                Limited drops from independent brands, on one live clock.{" "}
-                {live ? "On the App Store now." : "On the App Store January 1."}
-              </p>
-              <div ref={heroFormRef} className="mt-4 flex w-full flex-col items-center">
+              <div ref={lockupRef} className="relative flex w-[min(92vw,1180px,112dvh)] flex-col">
+                <h1 className="flex flex-col">
+                  <span className="statement self-start text-[clamp(1.9rem,min(3.6vw,6dvh),3.4rem)] leading-[1] text-ink">
+                    Fashion.
+                  </span>
+                  <TWord
+                    text="MINUS"
+                    variant="monogram"
+                    label="minus"
+                    className="my-1 h-[calc(min(92vw,1180px,112dvh)/4.38)] w-full sm:my-2"
+                  />
+                  <span className="statement self-end text-[clamp(1.9rem,min(3.6vw,6dvh),3.4rem)] leading-[1] text-ink">
+                    the Noise.
+                  </span>
+                </h1>
+                {/* What it is, in one line: beside "the Noise." on wide screens, under the lockup on small ones. */}
+                <p className="mx-auto mt-3 max-w-[30ch] text-center text-[16px] leading-[1.4] text-soft sm:max-w-none sm:text-[18px] lg:absolute lg:bottom-[0.55rem] lg:left-0 lg:mx-0 lg:mt-0 lg:text-left lg:text-[19px]">
+                  Limited drops from independent brands, on one live clock.
+                </p>
+              </div>
+              {/* The signup sits inside the hole, under the clock: the two are one group. */}
+              <div
+                ref={heroFormRef}
+                className={
+                  sceneOff
+                    ? "mt-6 flex w-full flex-col items-center"
+                    : "absolute left-1/2 top-[var(--form-top,70dvh)] flex w-full -translate-x-1/2 flex-col items-center px-5"
+                }
+              >
                 {offerApp ? (
                   <AppStoreButton />
                 ) : (
-                  <WaitlistForm onPulse={pulse} roleSwitch={false} perk onJoined={onJoined} />
+                  <WaitlistForm onPulse={pulse} roleSwitch={false} onJoined={onJoined} />
                 )}
               </div>
               {sceneOff ? (
@@ -631,6 +654,7 @@ export function LandingPage() {
                   onPulse={pulse}
                   onRoleChange={setClosingRole}
                   onJoined={onJoined}
+                  perk
                 />
               </div>
             </div>

@@ -350,6 +350,7 @@ uniform float uSignal;      // atlas index (1-based) of the large signal T
 uniform float uPolar;       // 0 = seen at an angle, 1 = seen from above
 uniform float uFront;       // 0..1: show the disk where it crosses in front of the shadow
 uniform float uCut;         // 1 = the void is left open, so the page beneath shows through the hole
+uniform float uHalo;        // 0..1 light from the hole on the ground, and the falloff at the corners
 uniform float uFadeXDev;    // the field fades out to the right of this x (device px); far right = off
 
 const vec3 C_DEEP  = vec3(0.306, 0.078, 0.549); // #4E148C
@@ -459,9 +460,16 @@ void main() {
   wellA *= 1.0 - 0.7 * smoothstep(uFadeLineDev - uFadeSoftDev * 4.0, uFadeLineDev + uFadeSoftDev, gl_FragCoord.y);
 
   // Composite, bottom to top: ground, well, void, glow, glyph.
-  float underA = max(wellA, voidA);
+  // The ground is not flat: the hole lights it, most just beyond the disk,
+  // and the far corners of the screen fall away.
+  float haloD = max(distHole - uShadowDev, 0.0) / max(uShadowDev, 1.0);
+  float haloA = uHalo * 0.3 * exp(-haloD * 1.15) * (1.0 - voidA);
+  vec2 q = (gl_FragCoord.xy - uOriginDev) / (uCellDev * uGrid) - 0.5;
+  float vig = uHalo * 0.5 * smoothstep(0.42, 0.98, length(q * vec2(1.0, 1.12)));
+  float underA = max(max(wellA, voidA), vig * (1.0 - voidA));
   // No light inside the shadow unless the disk really crosses in front of it.
   vec3 underC = glowCol * glowAmt * (1.0 - voidA * mix(1.0, 0.82, uFront));
+  underC += mix(C_ACC, C_DEEP, 0.35) * haloA;
   vec3 outC = col * a + underC * (1.0 - a);
   float outA = a + underA * (1.0 - a);
   // Porthole: the field is laid on its own ground and the void is left open,

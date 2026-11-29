@@ -465,6 +465,7 @@ export function BlackholeScene({
       gl.uniform1f(glyph.u("uStars"), v.stars);
       gl.uniform1f(glyph.u("uAlpha"), v.alpha);
       gl.uniform1f(glyph.u("uCut"), v.cut);
+      gl.uniform1f(glyph.u("uHalo"), v.halo);
       gl.uniform1f(glyph.u("uFadeXDev"), v.fadeX > 0 ? v.fadeX * dpr : W * 4);
       gl.uniform1f(glyph.u("uDpr"), dpr);
       const fadeLine = inputsRef?.current.fadeLine ?? 0;
@@ -474,7 +475,7 @@ export function BlackholeScene({
         glyph.u("uFadeLineDev"),
         guard > 0.001 ? (h - fadeLine) * dpr + (1 - guard) * H : H * 4
       );
-      gl.uniform1f(glyph.u("uFadeSoftDev"), 72 * dpr);
+      gl.uniform1f(glyph.u("uFadeSoftDev"), 44 * dpr);
       gl.uniform1f(glyph.u("uGlow"), v.glow);
       gl.uniform1f(glyph.u("uWell"), v.well);
       gl.uniform1f(glyph.u("uWellDev"), v.wellPx * dpr);
