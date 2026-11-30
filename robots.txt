@@ -1,0 +1,7 @@
+User-Agent: *
+Allow: /
+Disallow: /v1
+Disallow: /dev/
+Disallow: /api/
+
+Sitemap: https://nirvik607-star.github.io/t-minus-landing/sitemap.xml
