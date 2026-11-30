@@ -430,3 +430,13 @@ Scores: not run; the owner is reviewing.
 Measured: `tsc --noEmit` clean; server build passes; axe-core no violations; functional script passes (no text under 12px, no target under 44px, forms, keyboard order, no console errors); four extra sizes and a phone on its side render without horizontal overflow or errors; no-WebGL page renders complete. Intro timing read 5.6s first visit, 0.6s returning, 2.1s after Skip, 0.2s reduced motion on this run, about a third slower than earlier runs on every line; nothing in the intro changed, so I take it as machine load, not a regression, but have not confirmed that.
 Not checked: static export build; real-device frame rate; a real screen reader.
 
+## Deploy, 2026-11-30 06:43 UTC
+
+The owner asked for the redesign to go to GitHub Pages so he can preview it on his phone, and asked that it stay reversible. This lifts the intake rule against deploying.
+
+- Deployed commit 723dec5 of `claude/dazzling-lamport-kgwn4w` with `scripts/deploy-pages.mjs`. `gh-pages` moved from f606e43 (the old page) to 3949b13, as one new commit on top; no history was rewritten.
+- To go back: on `gh-pages`, revert 3949b13 (or push f606e43 back as its head). The old site's files are all in f606e43. A restore tag could not be pushed from this session.
+- Checked before deploying: the static export served locally under `/t-minus-landing/` loads on phone and desktop sizes with the scene running, no page errors, and the legal pages return 200.
+- Known on this host: there is nowhere to save a signup, so the form says "Signups are not switched on here yet. Check back soon." and the globe stays empty. Both need a host with the API.
+- Not checked: the live URL itself, which this session cannot reach.
+
