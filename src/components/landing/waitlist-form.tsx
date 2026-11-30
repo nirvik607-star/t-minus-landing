@@ -123,6 +123,11 @@ export function WaitlistForm({
         }),
       });
       const data = await res.json().catch(() => ({}));
+      if (!res.ok && [404, 405, 501].includes(res.status)) {
+        // A static host has nowhere to save a number. Say so; do not ask them to retry.
+        setError({ field: "form", text: "Signups are not switched on here yet. Check back soon." });
+        return;
+      }
       if (!res.ok) {
         setError({
           field: "form",
